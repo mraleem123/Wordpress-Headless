@@ -1,7 +1,5 @@
 import { products } from "@/components/ShopProvider";
 
-export const instant = false;
-
 export default async function JourneyDetail({ params }: { params: Promise<{ animal: string }> }) {
   const { animal } = await params;
   const product = products.find((item) => item.animal.toLowerCase() === animal);

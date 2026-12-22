@@ -1,8 +1,10 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { products, type Product } from "@/lib/products";
 
-export type Product = { id: number; name: string; price: number; image: string; animal: string; description: string };
+export type { Product } from "@/lib/products";
+export { products } from "@/lib/products";
 export type CartItem = Product & { quantity: number };
 
 type ShopContextValue = {
@@ -15,11 +17,6 @@ type ShopContextValue = {
 };
 
 const ShopContext = createContext<ShopContextValue | null>(null);
-export const products: Product[] = [
-  { id: 101, name: "Koala Experience", animal: "Koala", price: 48, image: "/animals/koala-1.jpg", description: "A quiet canopy walk with a wildlife guide and a protected koala lookout." },
-  { id: 102, name: "Red Fox Journey", animal: "Fox", price: 42, image: "/animals/fox-1.jpg", description: "An intimate dusk trail through restored woodland and grassland habitat." },
-  { id: 103, name: "Sanctuary Rabbit Walk", animal: "Rabbit", price: 36, image: "/animals/rabbit-1.jpg", description: "A gentle field journey to meet our free-roaming rabbit residents." },
-];
 
 export function ShopProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);

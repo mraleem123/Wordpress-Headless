@@ -1,4 +1,4 @@
-import { products } from "@/components/ShopProvider";
+import { products } from "@/lib/products";
 
 export default async function JourneyDetail({ params }: { params: Promise<{ animal: string }> }) {
   const { animal } = await params;

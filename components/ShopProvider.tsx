@@ -1,10 +1,9 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { products, type Product } from "@/lib/products";
+import type { Product } from "@/lib/products";
 
 export type { Product } from "@/lib/products";
-export { products } from "@/lib/products";
 export type CartItem = Product & { quantity: number };
 
 type ShopContextValue = {

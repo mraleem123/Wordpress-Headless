@@ -5,8 +5,9 @@ import { Menu, ShoppingBag, UserRound } from "lucide-react";
 import { useState } from "react";
 import { useShop } from "./ShopProvider";
 import Koala from "./Koala";
+import type { MenuItem } from "@/lib/wordpress";
 
-export default function Header() {
+export default function Header({ menuItems }: { menuItems: MenuItem[] }) {
   const [open, setOpen] = useState(false);
   const { cartCount } = useShop();
   return (
@@ -16,10 +17,14 @@ export default function Header() {
         <span><strong>Wildfolk</strong><small>Sanctuary</small></span>
       </Link>
       <nav className={open ? "main-nav open" : "main-nav"} aria-label="Main navigation">
-        <Link href="/journeys" onClick={() => setOpen(false)}>Journeys</Link>
-        <Link href="/about" onClick={() => setOpen(false)}>Our story</Link>
-        <Link href="/visit" onClick={() => setOpen(false)}>Plan a visit</Link>
-        <Link href="/news" onClick={() => setOpen(false)}>Field notes</Link>
+        {menuItems.map((item) => item.children.length ? (
+          <div className="nav-dropdown" key={item.id}>
+            <Link href={item.href} onClick={() => setOpen(false)}>{item.label}</Link>
+            <div>{item.children.map((child) => <Link key={child.id} href={child.href} onClick={() => setOpen(false)}>{child.label}</Link>)}</div>
+          </div>
+        ) : (
+          <Link key={item.id} href={item.href} onClick={() => setOpen(false)}>{item.label}</Link>
+        ))}
       </nav>
       <div className="header-actions">
         <Link className="icon-link" href="/account" aria-label="Account"><UserRound size={20} /></Link>

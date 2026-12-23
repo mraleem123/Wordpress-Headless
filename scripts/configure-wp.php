@@ -39,6 +39,6 @@ update_option('woocommerce_wildfolk_fake_settings', $gateway);
 update_option('woocommerce_default_gateway', 'wildfolk_fake');
 
 $env_path = 'C:\\Users\\PREDATOR\\Desktop\\nextjs-headless\\next-app\\.env.local';
-$env = "NEXT_PUBLIC_WP_URL=http://backend.local\nNEXT_PUBLIC_JWT_AUTH_KEY=AUTH_KEY\nNEXT_PUBLIC_JWT_AUTH_CODE=" . $code . "\n";
+$env = "NEXT_PUBLIC_WP_URL=https://dull-waves-invite-cffb.loca.lt\nWP_URL=https://dull-waves-invite-cffb.loca.lt\nNEXT_PUBLIC_JWT_AUTH_KEY=AUTH_KEY\nNEXT_PUBLIC_JWT_AUTH_CODE=" . $code . "\n";
 file_put_contents($env_path, $env);
 WP_CLI::line('Configured JWT auth code protection and local fake gateway.');

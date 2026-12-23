@@ -8,6 +8,7 @@ export default function Koala() {
   const hostRef = useRef<HTMLDivElement>(null);
   const { happyEvent } = useShop();
   const [hearts, setHearts] = useState(false);
+  const [supportsWebGL, setSupportsWebGL] = useState(false);
 
   useEffect(() => {
     if (!happyEvent) return;
@@ -33,12 +34,28 @@ export default function Koala() {
   }, [happyEvent]);
 
   useEffect(() => {
-    if (!hostRef.current) return;
+    try {
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("webgl2") || canvas.getContext("webgl");
+      setSupportsWebGL(Boolean(context));
+    } catch {
+      setSupportsWebGL(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!supportsWebGL || !hostRef.current) return;
     const host = hostRef.current;
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    } catch {
+      setSupportsWebGL(false);
+      return;
+    }
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
     camera.position.z = 6;
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(150, 150);
     host.appendChild(renderer.domElement);
@@ -103,12 +120,22 @@ export default function Koala() {
       renderer.dispose();
       host.removeChild(renderer.domElement);
     };
-  }, []);
+  }, [supportsWebGL]);
 
   return (
     <div className="koala-wrap" aria-label="Animated koala mascot">
       {hearts && <div className="hearts"><i>♥</i><i>♥</i><i>♥</i><i>♥</i></div>}
-      <div ref={hostRef} className="koala-canvas" />
+      {!supportsWebGL ? (
+        <div className="koala-fallback" aria-hidden="true">
+          <span className="koala-ear left" />
+          <span className="koala-ear right" />
+          <span className="koala-eye left" />
+          <span className="koala-eye right" />
+          <span className="koala-nose" />
+        </div>
+      ) : (
+        <div ref={hostRef} className="koala-canvas" />
+      )}
     </div>
   );
 }

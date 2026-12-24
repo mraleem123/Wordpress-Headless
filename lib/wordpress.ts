@@ -68,21 +68,51 @@ function stripTags(html: string) {
 export function toFrontendPath(href: string) {
   try {
     const url = new URL(href);
-    if (url.hostname !== "backend.local") return url.pathname;
+    if (url.hostname !== "backend.local") {
+      return mapWordPressRoute(url.pathname);
+    }
   } catch {
-    if (href.startsWith("/")) return href;
+    if (href.startsWith("/")) return mapWordPressRoute(href);
   }
   return "/";
 }
 
+function mapWordPressRoute(pathname: string) {
+  const normalized = pathname.replace(/\/+$/, "").toLowerCase() || "/";
+  const routes: Record<string, string> = {
+    "/": "/",
+    "/my-account": "/account",
+    "/cart": "/cart",
+    "/checkout": "/cart",
+    "/plan-a-visit": "/visit",
+    "/about-us": "/about",
+  };
+  return routes[normalized] || normalized || "/";
+}
+
 export async function getNavigationMenu(): Promise<MenuItem[]> {
+  const fallbackItems: MenuItem[] = [
+    { id: 1, label: "Home", href: "/", parent: 0, order: 1, children: [] },
+    { id: 2, label: "About Us", href: "/about", parent: 0, order: 2, children: [] },
+    { id: 3, label: "My account", href: "/account", parent: 0, order: 3, children: [] },
+    { id: 4, label: "Checkout", href: "/cart", parent: 0, order: 4, children: [] },
+    { id: 5, label: "Cart", href: "/cart", parent: 0, order: 5, children: [] },
+  ];
   type NavigationPost = {
     id: number;
     content?: { rendered?: string };
   };
-  const navigations = await wpFetch<NavigationPost[]>("/wp/v2/navigation", { per_page: 100 });
+  let navigations: NavigationPost[] | null = null;
+  try {
+    const response = await fetch(restRoute("/wp/v2/navigation", { per_page: 100 }), {
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+    });
+    if (response.ok) navigations = await response.json() as NavigationPost[];
+  } catch {}
+  if (!navigations) return fallbackItems;
   const navigation = navigations?.[0];
-  if (!navigation?.content?.rendered) return [];
+  if (!navigation?.content?.rendered) return fallbackItems;
 
   const html = navigation.content.rendered;
   const linkPattern = /<li[^>]*>[\s\S]*?<a[^>]+href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi;
@@ -94,7 +124,7 @@ export async function getNavigationMenu(): Promise<MenuItem[]> {
     const label = stripTags(match[2].replace(/&amp;/g, "&"));
     if (label) items.push({ id: ++order, label, href, parent: 0, order, children: [] });
   }
-  return items;
+  return items.length ? items : fallbackItems;
 }
 
 export async function getWordPressPages(): Promise<WordPressPage[]> {

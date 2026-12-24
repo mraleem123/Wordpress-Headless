@@ -68,9 +68,13 @@ function stripTags(html: string) {
 export function toFrontendPath(href: string) {
   try {
     const url = new URL(href);
-    if (url.hostname !== "backend.local") {
+    const wordpressHost = new URL(getWordPressUrl()).hostname;
+    const internalHosts = new Set([wordpressHost, "backend.local", "localhost"]);
+    if (internalHosts.has(url.hostname)) {
       return mapWordPressRoute(url.pathname);
     }
+    // External custom menu links stay as they are.
+    return href;
   } catch {
     if (href.startsWith("/")) return mapWordPressRoute(href);
   }
@@ -98,33 +102,51 @@ export async function getNavigationMenu(): Promise<MenuItem[]> {
     { id: 4, label: "Checkout", href: "/cart", parent: 0, order: 4, children: [] },
     { id: 5, label: "Cart", href: "/cart", parent: 0, order: 5, children: [] },
   ];
-  type NavigationPost = {
+
+  type ApiMenuItem = {
     id: number;
-    content?: { rendered?: string };
+    title: string;
+    url: string;
+    parent: number;
+    order: number;
+    children?: ApiMenuItem[];
   };
-  let navigations: NavigationPost[] | null = null;
+  type ApiMenuResponse = {
+    menu: { id: number; name: string; slug: string } | null;
+    items: ApiMenuItem[];
+  };
+
+  const mapItem = (item: ApiMenuItem): MenuItem => ({
+    id: item.id,
+    label: stripTags(item.title || ""),
+    href: toFrontendPath(item.url || "/"),
+    parent: item.parent || 0,
+    order: item.order || 0,
+    children: (item.children || [])
+      .map(mapItem)
+      .filter((child) => child.label)
+      .sort((a, b) => a.order - b.order),
+  });
+
   try {
-    const response = await fetch(restRoute("/wp/v2/navigation", { per_page: 100 }), {
+    // The classic WordPress menu (Appearance > Menus) is exposed by the
+    // Wildfolk Menu API must-use plugin on the backend. Adding, removing,
+    // reordering or nesting pages there updates this frontend menu with
+    // no code change or redeploy. no-store keeps menu edits immediate.
+    const response = await fetch(restRoute("/wildfolk/v1/menu"), {
       headers: { Accept: "application/json" },
       cache: "no-store",
     });
-    if (response.ok) navigations = await response.json() as NavigationPost[];
-  } catch {}
-  if (!navigations) return fallbackItems;
-  const navigation = navigations?.[0];
-  if (!navigation?.content?.rendered) return fallbackItems;
-
-  const html = navigation.content.rendered;
-  const linkPattern = /<li[^>]*>[\s\S]*?<a[^>]+href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi;
-  const items: MenuItem[] = [];
-  let match: RegExpExecArray | null;
-  let order = 0;
-  while ((match = linkPattern.exec(html))) {
-    const href = toFrontendPath(match[1].replace(/&amp;/g, "&"));
-    const label = stripTags(match[2].replace(/&amp;/g, "&"));
-    if (label) items.push({ id: ++order, label, href, parent: 0, order, children: [] });
+    if (!response.ok) return fallbackItems;
+    const data = await response.json() as ApiMenuResponse;
+    const items = (data.items || [])
+      .map(mapItem)
+      .filter((item) => item.label)
+      .sort((a, b) => a.order - b.order);
+    return items.length ? items : fallbackItems;
+  } catch {
+    return fallbackItems;
   }
-  return items.length ? items : fallbackItems;
 }
 
 export async function getWordPressPages(): Promise<WordPressPage[]> {
@@ -185,8 +207,11 @@ export async function getWordPressPage(slug: string): Promise<WordPressPage | nu
     featured_media: number;
     _embedded?: { "wp:featuredmedia"?: Array<{ source_url?: string }> };
   };
+  // WordPress page slugs are the leaf segment only, even for child pages
+  // whose frontend URL is /parent/child.
+  const leafSlug = slug.split("/").filter(Boolean).pop() || slug;
   const pages = await wpFetch<ApiPage[]>("/wp/v2/pages", {
-    slug,
+    slug: leafSlug,
     status: "publish",
     per_page: 1,
     _embed: "wp:featuredmedia",

@@ -1,4 +1,5 @@
 import { getProductBySlug, getProducts } from "@/lib/products";
+import AddToCartButton from "@/components/AddToCartButton";
 
 export default async function JourneyDetail({ params }: { params: Promise<{ animal: string }> }) {
   const { animal } = await params;
@@ -26,6 +27,7 @@ export default async function JourneyDetail({ params }: { params: Promise<{ anim
           <h2>What to expect</h2>
           <p>A small, guided journey led by our sanctuary team. Routes are chosen around weather and animal wellbeing, keeping the experience calm for everyone.</p>
           {product.categories.length > 0 && <p><b>Categories:</b> {product.categories.map((category) => category.name).join(", ")}</p>}
+          <AddToCartButton product={product} />
         </div>
       </section>
     </article>

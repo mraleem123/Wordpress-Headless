@@ -1,26 +1,40 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "wordpress-headless",
-  "main": ".open-next/worker.js",
-  "compatibility_date": "2026-12-23",
-  "compatibility_flags": [
-    "nodejs_compat",
-    "global_fetch_strictly_public"
-  ],
-  "assets": {
-    "directory": ".open-next/assets",
-    "binding": "ASSETS"
-  },
-  "services": [
-    {
-      "binding": "WORKER_SELF_REFERENCE",
-      "service": "wordpress-headless"
-    }
-  ],
-  "images": {
-    "binding": "IMAGES"
-  },
-  "observability": {
-    "enabled": true
-  }
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "wordpress-headless",
+	"main": ".open-next/worker.js",
+	"compatibility_date": "2026-12-23",
+	"compatibility_flags": [
+		"nodejs_compat",
+		"global_fetch_strictly_public"
+	],
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+	"services": [
+		{
+			"binding": "WORKER_SELF_REFERENCE",
+			"service": "wordpress-headless"
+		}
+	],
+	"images": {
+		"binding": "IMAGES"
+	},
+	"d1_databases": [
+		{
+		  "binding": "DB",
+		  "database_name": "wildfolk-cart",
+		  "database_id": "121aedf0-fa8a-4413-a3df-ee69ed431e9b"
+		}
+	],
+	"observability": {
+		"enabled": true
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "wildfolk-cart",
+			"database_id": "121aedf0-fa8a-4413-a3df-ee69ed431e9b"
+		}
+	]
 }

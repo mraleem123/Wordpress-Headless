@@ -162,3 +162,21 @@ button,input { font:inherit; }
   .blog-post-content{padding:45px 20px 30px}
   .blog-more{padding:45px 20px 0}
 }
+
+/* Legal pages (Terms / Privacy) */
+.footer-legal{display:flex;gap:22px}
+.footer-legal a:hover{color:white;text-decoration:underline}
+.legal-hero{max-width:860px;margin:auto;padding:90px 5% 10px}
+.legal-hero h1{font-family:Georgia,'Times New Roman',serif;font-size:64px;line-height:.98;letter-spacing:-.045em;margin:0;font-weight:400}
+.legal-content{max-width:860px;margin:auto;padding:40px 5% 30px}
+.legal-content p{line-height:1.9;font-size:16px;margin:0 0 22px;color:#2c4237}
+.legal-content h2{font-family:Georgia,serif;font-size:30px;font-weight:400;margin:42px 0 14px;color:var(--ink)}
+.legal-footer-note{max-width:860px;margin:auto;padding:10px 5% 100px;border-top:1px solid var(--line)}
+.legal-footer-note p{line-height:1.8}
+@media(max-width:900px){
+  .legal-hero{padding:60px 20px 5px}
+  .legal-hero h1{font-size:44px}
+  .legal-content{padding:30px 20px 20px}
+  .legal-footer-note{padding:10px 20px 70px}
+  .footer-bottom{flex-wrap:wrap}
+}

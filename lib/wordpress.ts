@@ -230,3 +230,65 @@ export async function getWordPressPage(slug: string): Promise<WordPressPage | nu
     menuOrder: page.menu_order,
   };
 }
+
+export type BlogPost = {
+  id: number;
+  slug: string;
+  title: string;
+  excerpt: string;
+  content: string;
+  date: string;
+  featuredImage: string;
+};
+
+type ApiPost = {
+  id: number;
+  slug: string;
+  date: string;
+  title: { rendered: string };
+  excerpt: { rendered: string };
+  content: { rendered: string };
+  featured_media: number;
+  _embedded?: { "wp:featuredmedia"?: Array<{ source_url?: string }> };
+};
+
+function fallbackPostImage(slug: string) {
+  if (slug.includes("fox")) return "/animals/fox-1.jpg";
+  if (slug.includes("koala") || slug.includes("canopy")) return "/animals/koala-2.jpg";
+  if (slug.includes("rabbit")) return "/animals/rabbit-2.jpg";
+  if (slug.includes("spring")) return "/animals/rabbit-3.jpg";
+  if (slug.includes("visit")) return "/animals/fox-3.jpg";
+  return "/animals/koala-3.jpg";
+}
+
+function mapPost(post: ApiPost): BlogPost {
+  return {
+    id: post.id,
+    slug: post.slug,
+    title: stripTags(post.title?.rendered || ""),
+    excerpt: stripTags(post.excerpt?.rendered || ""),
+    content: post.content?.rendered || "",
+    date: post.date,
+    featuredImage:
+      post._embedded?.["wp:featuredmedia"]?.[0]?.source_url || fallbackPostImage(post.slug),
+  };
+}
+
+export async function getBlogPosts(): Promise<BlogPost[]> {
+  const posts = await wpFetch<ApiPost[]>(
+    "/wp/v2/posts",
+    { status: "publish", per_page: 50, _embed: "wp:featuredmedia" },
+    60,
+  );
+  return (posts || []).map(mapPost).filter((post) => post.title);
+}
+
+export async function getBlogPost(slug: string): Promise<BlogPost | null> {
+  const posts = await wpFetch<ApiPost[]>(
+    "/wp/v2/posts",
+    { slug, status: "publish", per_page: 1, _embed: "wp:featuredmedia" },
+    60,
+  );
+  const post = posts?.[0];
+  return post ? mapPost(post) : null;
+}
